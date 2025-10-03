@@ -1,0 +1,101 @@
+<style>
+    ul.markers-list {
+        list-style: none;
+        padding: 0;
+        border-left: solid 1px var(--bs-border-color);
+        border-right: solid 1px var(--bs-border-color);
+        border-bottom: solid 1px var(--bs-border-color);
+
+        >li {
+            border-top: solid 1px var(--bs-border-color);
+            padding: .75em;
+            display: flex;
+            flex-direction: row;
+            gap: 1em;
+
+            &.center {
+                text-align: center;
+            }
+
+            >div {
+                flex-grow: 1;
+            }
+
+            >aside {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+        }
+    }
+
+    .map-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%5C %3Cline x1='4' y1='4' x2='20' y2='20' stroke='red' stroke-width='2'/%3E%5C %3Cline x1='20' y1='4' x2='4' y2='20' stroke='red' stroke-width='2'/%3E%5C %3C/svg%3E") 12 12, pointer;
+
+        &.active {
+            display: flex;
+        }
+
+        >* {
+            cursor: default;
+        }
+
+        >div {
+            background: #ccc;
+            border-radius: .5em;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            height: auto;
+            min-height: 200px;
+
+            #oa_locations_map {
+                width: 100%;
+                overflow: hidden;
+            }
+        }
+    }
+</style>
+
+
+<h2>{{heading}}</h2>
+<p>{{description}}</p>
+
+<section x-data="oaLocationsApp">
+
+    <!-- btn add location-->
+    {{> local_oa_locations/manage_btnset }}
+
+    <!-- form configuration-->
+    {{> local_oa_locations/manage_formconfig }}
+
+    <!-- form add markers -->
+    {{> local_oa_locations/manage_formadd }}
+
+    <!-- form edit markers -->
+    {{> local_oa_locations/manage_formedit }}
+
+    <!-- list of markers -->
+    {{> local_oa_locations/manage_markerslist }}
+
+</section>
+
+<section x-data="modalApp" class="map-modal" :class="$store.common.modal_active && 'active'"
+    @click.prevent="if ($event.target === $event.currentTarget) closeModal()">
+    <div></div>
+</section>
+
+<oa-loader></oa-loader>
+<oa-dialogs label-title="ALERT"></oa-dialogs>
+<oa-toast></oa-toast>
+
+{{> local_oa_locations/manage_script }}

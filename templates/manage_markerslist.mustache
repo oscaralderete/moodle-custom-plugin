@@ -1,0 +1,25 @@
+<ul class="markers-list mt-3">
+    <template x-for="i in markers" :key="i.id">
+        <li>
+            <div>
+                <b x-text="i.name"></b>
+                <br>
+                <span x-text="i.description"></span>
+            </div>
+            <aside>
+                <button class="btn btn-light" :data-id="i.id" @click="editLocation">✏️</button> <button
+                    class="btn btn-light" :data-name="i.name" :data-id="i.id" @click="deleteLocation">🗑️</button>
+            </aside>
+        </li>
+    </template>
+    <template x-if="markers.length == 0">
+        <li class="center">
+            <div><strong>No locations for now!</strong></div>
+        </li>
+    </template>
+</ul>
+
+<div>
+    <p class="text-right">Developed by <b>Oscar Alderete</b> - <a href="https://oscaralderete.com"
+            target="_blank">https://oscaralderete.com</a></p>
+</div>

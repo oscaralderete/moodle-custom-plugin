@@ -1,0 +1,126 @@
+<link rel="stylesheet" href="{{assets}}styles.css">
+
+<p>{{presentation}}</p>
+<div id="oa-map-container">
+    <div id="oa_locations_map" class="oa-map"></div>
+</div>
+
+<script>
+    // server data
+    var oa_locations_data = '{{{data}}}';
+</script>
+
+{{#is_openstreetmap}}
+<script>
+    (function () {
+        const data = JSON.parse('{{{data}}}');
+        const mapDiv = document.getElementById(data.id_map);
+        mapDiv.style.height = `${data.config.map_height}px`;
+        const map = L.map(data.id_map).setView([
+            Number(data.markers[0].latitude),
+            Number(data.markers[0].longitude),
+        ], 10),
+            icon = L.icon({
+                iconUrl: `${data.marker_path}marker.svg?ver=${data.config.version}`,
+                iconSize: [32, 40], // size of the icon
+                iconAnchor: [16, 40], // point of the icon which will correspond to marker's location
+                popupAnchor: [0, -42] // point from which the popup should open relative to the iconAnchor
+            }),
+            bounds = [];
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            maxZoom: 22,
+            tileSize: 256,
+            zoomOffset: 0
+        }).addTo(map);
+
+        // adding markers
+        data.markers.forEach(obj => {
+            let lat = Number(obj.latitude);
+            let lng = Number(obj.longitude);
+            L.marker([lat, lng], {
+                icon: icon
+            })
+                .addTo(map)
+                .bindPopup(`<p class="map-info"><b>${obj.name}</b><br>${obj.description}<br><i>${obj.address}</i></p>`);
+            //.openPopup(); // uncomment to open last marker automatically
+
+            // populate bounds array
+            bounds.push([lat, lng]);
+        });
+
+        // center map between bounds
+        map.fitBounds(bounds);
+
+        const x = document.getElementById(data.mapId).querySelectorAll('a.leaflet-popup-close-button');
+
+        for (let i = 0; i < x.length; i++) {
+            x[i].removeAttribute('href')
+        }
+    })();
+</script>
+{{/is_openstreetmap}}
+
+{{#is_googlemaps}}
+<script>
+    function initMap() {
+        const data = JSON.parse('{{{data}}}');
+        const mapElement = document.getElementById(data.id_map);
+        const bounds = new google.maps.LatLngBounds();
+
+        if (!mapElement) {
+            console.error(`Map container #${data.id_map} not found.`);
+            return;
+        }
+
+        const center = data.markers.length
+            ? {
+                lat: parseFloat(data.markers[0].latitude),
+                lng: parseFloat(data.markers[0].longitude)
+            }
+            : { lat: -12.0464, lng: -77.0428 }; // Lima fallback
+
+        const map = new google.maps.Map(mapElement, {
+            center,
+            zoom: 12,
+            mapTypeId: 'roadmap'
+        });
+
+        // Add markers to the map
+        data.markers.forEach(marker => {
+            const position = {
+                lat: parseFloat(marker.latitude),
+                lng: parseFloat(marker.longitude)
+            };
+
+            // Create custom icon element
+            const iconElement = document.createElement('img');
+            iconElement.src = `${data.marker_path}marker.svg?ver=${data.config.version}`;
+            iconElement.style.width = '32px';
+            iconElement.style.height = '32px';
+
+            const gMarker = new google.maps.marker.AdvancedMarkerElement({
+                map,
+                position,
+                title: marker.name || `Marker ${marker.id}`,
+                content: iconElement
+            });
+
+            bounds.extend(position);
+
+            const infoWindow = new google.maps.InfoWindow({
+                content: `
+                    <strong>${marker.name || 'Unnamed'}</strong><br>
+                    ${marker.description || ''}<br>
+                    ${marker.address || ''}
+                `
+            });
+
+            gMarker.addListener('click', () => infoWindow.open(map, gMarker));
+        });
+
+        map.fitBounds(bounds);
+    };
+</script>
+{{/is_googlemaps}}

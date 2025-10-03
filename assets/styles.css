@@ -1,0 +1,9 @@
+:root {
+    --bg-color: #ccc;
+}
+
+.oa-map {
+    min-height: 100px;
+    margin-bottom: 1rem;
+    background-color: var(--bg-color);
+}

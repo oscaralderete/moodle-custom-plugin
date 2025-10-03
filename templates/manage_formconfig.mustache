@@ -1,0 +1,52 @@
+<div>
+    <template x-if="mode == 'config'">
+        <form @submit.prevent="updateConfig">
+            <fieldset :disabled="$store.common.processing">
+                <h3>Map configuration</h3>
+
+                <div class="form-group">
+                    <label for="map_height" class="fw-bold">Map height (in pixels)</label>
+                    <input type="number" id="map_height" class="form-control" placeholder="Map height" step="1"
+                        x-model="config.map_height" required />
+                    <div class="form-text">We recommend a value between 300px or 400px, looks great in all devices.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="marker_color" class="fw-bold">Marker color</label>
+                    <input type="color" id="marker_color" class="form-control" placeholder="Marker color"
+                        x-model="config.marker_color" @change="updateVersion" required />
+                    <div class="form-text">Pick a color that matches your logo.
+                    </div>
+                </div>
+
+                {{!<!--div class="form-group">
+                    <label for="map_type" class="fw-bold">Map type</label>
+                    <select id="map_type" class="form-select w-100" x-model="config.map_type" @change="setMapType"
+                        required>
+                        <template x-for="i in map_types" :key="i.value">
+                            <option :value="i.value" x-text="i.key" :selected="i.value == config.map_type"></option>
+                        </template>
+                    </select>
+                    <div class="form-text">Select the map provider you want to use.
+                    </div>
+                </div>
+
+                <template x-if="config.map_type === 'googlemap'">
+                    <div class="form-group">
+                        <label for="gmap_api_key" class="fw-bold">Google Map API Key</label>
+                        <input type="text" id="gmap_api_key" class="form-control" placeholder="Google Maps API Key"
+                            x-model="config.gmap_api_key" required />
+                        <div class="form-text">Enter your Google Maps API key.
+                        </div>
+                    </div>
+                </template-->}}
+
+                <div>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                    <button type="button" class="btn btn-danger" @click="cancelAll">Cancel</button>
+                </div>
+            </fieldset>
+        </form>
+    </template>
+</div>
